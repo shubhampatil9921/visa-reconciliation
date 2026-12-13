@@ -45,6 +45,7 @@ def generate_ttum_proposals(
     normalized_events,
     existing_ttum,
     previous_proposals=None,
+    run_date=RUN_DATE,
 ):
     required_case_columns = {
         "case_id",
@@ -243,7 +244,7 @@ def generate_ttum_proposals(
                 f"CBS has recorded {cbs_total} in reversal credits. "
                 f"Missing CBS reversal credit: {missing_credit}."
             ),
-            "generated_date": RUN_DATE,
+            "generated_date": pd.Timestamp(run_date).strftime("%Y-%m-%d"),
             "duplicate_check": "NO_EXISTING_MATCH",
         })
 

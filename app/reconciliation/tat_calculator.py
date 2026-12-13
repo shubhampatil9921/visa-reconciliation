@@ -13,8 +13,11 @@ RESOLVED_STATUSES = {
 }
 
 
-def calculate_tat(consolidated_cases, lifecycle):
-
+def calculate_tat(
+    consolidated_cases,
+    lifecycle,
+    run_date=RUN_DATE,
+):
     required_case_columns = [
         "case_id",
         "business_key",
@@ -53,8 +56,16 @@ def calculate_tat(consolidated_cases, lifecycle):
         errors="coerce",
     )
 
+    # Use only lifecycle snapshots available on or before run_date.
+    run_date = pd.Timestamp(run_date)
+
+    if pd.isna(run_date):
+        raise ValueError("Invalid run date.")
+
     latest_lifecycle = (
-        lifecycle
+        lifecycle[
+            lifecycle["run_date"] <= run_date
+        ]
         .sort_values("run_date")
         .drop_duplicates(
             subset=["case_id"],
@@ -78,7 +89,7 @@ def calculate_tat(consolidated_cases, lifecycle):
     )
 
     age_days = (
-        RUN_DATE - cases["transaction_date"]
+        run_date - cases["transaction_date"]
     ).dt.days
 
     cases["age_days"] = age_days

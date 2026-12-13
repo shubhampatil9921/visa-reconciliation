@@ -2,25 +2,18 @@
 import sqlite3
 from pathlib import Path
 
-
 BASE_DIR = Path(__file__).resolve().parents[2]
 DB_PATH = BASE_DIR / "data" / "reconciliation.db"
 
 
 def get_connection():
-    """Create and return a SQLite database connection."""
-
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-
     connection = sqlite3.connect(DB_PATH)
     connection.execute("PRAGMA foreign_keys = ON")
-
     return connection
 
 
 def initialize_database():
-    """Create database tables and apply required schema updates."""
-
     with get_connection() as connection:
 
         connection.execute("""
@@ -51,6 +44,9 @@ def initialize_database():
                 cbs_amount TEXT,
                 cms_amount TEXT,
                 visa_amount TEXT,
+                original_amount TEXT,
+                reversal_amount TEXT,
+                residual_amount TEXT,
                 original_match_status TEXT,
                 reversal_source_status TEXT,
                 financial_outcome TEXT,
@@ -85,10 +81,36 @@ def initialize_database():
             )
         """)
 
-        # Safely upgrade an existing database created with the old schema.
+        connection.execute("""
+            CREATE INDEX IF NOT EXISTS idx_cases_status
+            ON reconciliation_cases(status)
+        """)
+
+        connection.execute("""
+            CREATE INDEX IF NOT EXISTS idx_cases_business_key
+            ON reconciliation_cases(business_key)
+        """)
+        
+        # Safely upgrade existing databases.
+        case_columns = {
+            row[1] for row in connection.execute(
+                "PRAGMA table_info(reconciliation_cases)"
+            ).fetchall()
+        }
+
+        for column in (
+            "original_amount",
+            "reversal_amount",
+            "residual_amount",
+        ):
+            if column not in case_columns:
+                connection.execute(
+                    f"ALTER TABLE reconciliation_cases "
+                    f"ADD COLUMN {column} TEXT"
+                )
+
         proposal_columns = {
-            row[1]
-            for row in connection.execute(
+            row[1] for row in connection.execute(
                 "PRAGMA table_info(ttum_proposals)"
             ).fetchall()
         }
@@ -101,7 +123,6 @@ def initialize_database():
 
     print("Database initialized successfully.")
     print(f"Database location: {DB_PATH}")
-
 
 if __name__ == "__main__":
     initialize_database()

@@ -15,7 +15,11 @@ def generate_case_id(business_key):
 
 def is_present(value):
     """Check whether a CSV value is present."""
-    return value is not None and not pd.isna(value) and str(value).strip() != ""
+    return (
+        value is not None
+        and not pd.isna(value)
+        and str(value).strip() != ""
+    )
 
 
 def combine_ids(original_value, reversal_value):
@@ -86,6 +90,10 @@ def build_reconciliation_cases(original_matches, reversal_matches):
         "cbs_event_ids",
         "cms_event_ids",
         "visa_event_ids",
+        "cbs_amount",
+        "pan_token",
+        "auth_code",
+        "currency",
     ]
 
     required_reversal = [
@@ -93,6 +101,9 @@ def build_reconciliation_cases(original_matches, reversal_matches):
         "source_match_status",
         "reversal_status",
         "reversal_reason",
+        "original_amount",
+        "cbs_reversal_amount",
+        "residual_amount",
     ]
 
     for column in required_original:
@@ -182,6 +193,25 @@ def build_reconciliation_cases(original_matches, reversal_matches):
                 "Original transaction could not be linked to the reversal."
             )
 
+        # Preserve reversal amounts and the remaining balance.
+        original_amount = (
+            reversal["original_amount"]
+            if reversal is not None
+            else None
+        )
+
+        reversal_amount = (
+            reversal["cbs_reversal_amount"]
+            if reversal is not None
+            else None
+        )
+
+        residual_amount = (
+            reversal["residual_amount"]
+            if reversal is not None
+            else None
+        )
+
         results.append({
             "case_id": generate_case_id(business_key),
             "business_key": business_key,
@@ -227,6 +257,10 @@ def build_reconciliation_cases(original_matches, reversal_matches):
                 original["visa_amount"]
                 if original is not None else None
             ),
+
+            "original_amount": original_amount,
+            "reversal_amount": reversal_amount,
+            "residual_amount": residual_amount,
 
             "original_match_status": (
                 original["match_status"]

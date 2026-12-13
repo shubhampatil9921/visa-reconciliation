@@ -3,3 +3,10 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 data/reconciliation.db
+# Environment variables
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db

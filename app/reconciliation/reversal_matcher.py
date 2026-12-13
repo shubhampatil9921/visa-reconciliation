@@ -38,9 +38,10 @@ def match_reversal_events(normalized_events):
     Match reversal events using:
         pan_token + auth_code + currency + original_ref
 
-    Also compare cumulative CBS reversal amount with the
-    original CBS transaction amount to identify partial
-    and full reversals.
+    Compare cumulative CBS reversal amount with the original
+    CBS transaction amount to identify partial and full reversals.
+
+    Calculate the remaining transaction amount after reversals.
     """
 
     required_columns = [
@@ -152,7 +153,7 @@ def match_reversal_events(normalized_events):
             original_amount = None
             original_event_id = None
 
-        # Check whether the reversal records are present
+        # Check whether reversal records are present
         # consistently across all three sources.
         if any(count == 0 for count in source_counts.values()):
             source_match_status = "UNMATCHED"
@@ -205,6 +206,18 @@ def match_reversal_events(normalized_events):
             reversal_status = "PARTIALLY_REVERSED"
             reversal_reason = "Partial reversal of original transaction."
 
+        # Calculate the remaining transaction amount.
+        residual_amount = None
+
+        if (
+            original_amount is not None
+            and cbs_reversal_amount is not None
+            and cbs_reversal_amount <= original_amount
+        ):
+            residual_amount = (
+                original_amount - cbs_reversal_amount
+            )
+
         results.append({
             "business_key": (
                 f"{pan_token}|{auth_code}|{currency}|{original_ref}"
@@ -212,6 +225,7 @@ def match_reversal_events(normalized_events):
             "original_ref": original_ref,
             "original_cbs_event_id": original_event_id,
             "original_amount": format_amount(original_amount),
+            "residual_amount": format_amount(residual_amount),
 
             "cbs_reversal_ids": source_ids["CBS"],
             "cms_reversal_ids": source_ids["CMS"],

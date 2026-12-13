@@ -57,11 +57,12 @@ def save_reconciliation_data(run_date):
                     case_id, business_key, pan_token, auth_code,
                     currency, cbs_event_ids, cms_event_ids,
                     visa_event_ids, cbs_amount, cms_amount,
-                    visa_amount, original_match_status,
+                    visa_amount, original_amount, reversal_amount,
+                    residual_amount, original_match_status,
                     reversal_source_status, financial_outcome,
                     status, reason
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 
                 ON CONFLICT(case_id) DO UPDATE SET
                     business_key = excluded.business_key,
@@ -74,6 +75,9 @@ def save_reconciliation_data(run_date):
                     cbs_amount = excluded.cbs_amount,
                     cms_amount = excluded.cms_amount,
                     visa_amount = excluded.visa_amount,
+                    original_amount = excluded.original_amount,
+                    reversal_amount = excluded.reversal_amount,
+                    residual_amount = excluded.residual_amount,
                     original_match_status = excluded.original_match_status,
                     reversal_source_status = excluded.reversal_source_status,
                     financial_outcome = excluded.financial_outcome,
@@ -91,6 +95,9 @@ def save_reconciliation_data(run_date):
                 str(case["cbs_amount"]) if pd.notna(case["cbs_amount"]) else None,
                 str(case["cms_amount"]) if pd.notna(case["cms_amount"]) else None,
                 str(case["visa_amount"]) if pd.notna(case["visa_amount"]) else None,
+                str(case["original_amount"]) if pd.notna(case["original_amount"]) else None,
+                str(case["reversal_amount"]) if pd.notna(case["reversal_amount"]) else None,
+                str(case["residual_amount"]) if pd.notna(case["residual_amount"]) else None,
                 case["original_match_status"],
                 case["reversal_source_status"],
                 case["financial_outcome"],
