@@ -1,0 +1,1 @@
+event_id,event_date,pan_token,auth_code,merchant_id,txn_type,original_ref,amount,currency,event_status

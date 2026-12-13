@@ -1,0 +1,4 @@
+business_key,original_ref,original_cbs_event_id,original_amount,cbs_reversal_ids,cms_reversal_ids,visa_reversal_ids,cbs_reversal_amount,cms_reversal_amount,visa_reversal_amount,cbs_reversal_count,cms_reversal_count,visa_reversal_count,source_match_status,reversal_status,reversal_reason
+TOKEN0005|A00005|INR|REF0005,REF0005,C005,900,C005R,MS005R,V005R,300,300,300,1,1,1,MATCHED,PARTIALLY_REVERSED,Partial reversal of original transaction.
+TOKEN0006|A00006|INR|REF0006,REF0006,C006,750,C006R,,V006R,750,,750,1,0,1,UNMATCHED,REVERSED,Full reversal of original transaction.
+TOKEN0008|A00008|INR|REF0008,REF0008,,,,,V008P,,,350,0,0,1,UNMATCHED,NEEDS_REVIEW,Original CBS transaction is missing or ambiguous.
